@@ -51,7 +51,7 @@ pub(crate) fn run(args: &Args) -> Result<()> {
                     if main != alt {
                         let main = CORRECT.apply_to(main);
                         let alt = INCORRECT.apply_to(alt);
-                        progress_bar.println(format!("        {main} vs. {alt}",));
+                        progress_bar.println(format!("        {main} vs. {alt}"));
                     }
                 }
             }

@@ -4,7 +4,7 @@ use register::register;
 #[register]
 fn run(input: &str) -> Result<(i64, i64)> {
     let (part1, part2, rest) = eval(input.as_bytes())?;
-    debug_assert!(rest.is_empty());
+    debug_assert_eq!(rest, &[]);
     Ok((part1, part2))
 }
 

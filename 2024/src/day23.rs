@@ -27,8 +27,8 @@ fn run(input: &str) -> (usize, String) {
             adj[v1]
                 .iter()
                 .filter(|v2| !(v1..v_ua).contains(v2))
-                .tuple_combinations()
-                .filter(|&(v2, v3)| adj[v2][v3])
+                .array_combinations()
+                .filter(|&[v2, v3]| adj[v2][v3])
                 .count()
         })
         .sum();

@@ -8,7 +8,7 @@ use anyhow::{Context, Error, Result, bail};
 use clap::Parser;
 use indicatif::ProgressBar;
 use jiff::{
-    Zoned,
+    ZonedDateTime,
     tz::{Offset, TimeZone},
 };
 use mitsein::{iter1::IteratorExt, vec1::Vec1};
@@ -128,7 +128,7 @@ impl FromStr for MultiPuzzleSelector {
 
 fn most_recent_puzzle() -> Result<PuzzleId> {
     let est = TimeZone::fixed(Offset::constant(-5));
-    let date_est = Zoned::now().with_time_zone(est).date();
+    let date_est = ZonedDateTime::now().with_time_zone(est).date();
     let year = u16::try_from(date_est.year()).context("current year is negative!?")?;
     let (year, day) = if date_est.month() == 12 {
         #[expect(

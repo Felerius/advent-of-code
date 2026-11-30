@@ -50,9 +50,9 @@ fn run(input: &str) -> Result<(usize, usize)> {
     let (part1, part2) = points
         .iter()
         .copied()
-        .tuple_combinations()
-        .filter(|&((x1, y1), (x2, y2))| x1 != x2 && y1 != y2)
-        .fold((0, 0), |(mut part1, mut part2), ((x1, y1), (x2, y2))| {
+        .array_combinations()
+        .filter(|&[(x1, y1), (x2, y2)]| x1 != x2 && y1 != y2)
+        .fold((0, 0), |(mut part1, mut part2), [(x1, y1), (x2, y2)]| {
             let xl = x1.min(x2);
             let xh = x1.max(x2);
             let yl = y1.min(y2);

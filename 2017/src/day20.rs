@@ -75,10 +75,10 @@ fn part2_proper(particles: &[(Coordinate, Coordinate, Coordinate)]) -> usize {
     // quadratic formula to the x component to find the two roots, discard any
     // are negative or not integers, and finally check them against the y and z
     // components.
-    let indices: Vec<_> = (0..particles.len()).tuple_combinations().collect();
+    let indices: Vec<_> = (0..particles.len()).array_combinations().collect();
     let mut collisions: Vec<_> = indices
         .into_par_iter()
-        .filter_map(|(i, j)| {
+        .filter_map(|[i, j]| {
             let (c1x, c1y, c1z) = particles[i];
             let (c2x, c2y, c2z) = particles[j];
             let t = c1x

@@ -56,13 +56,9 @@ fn reconstruct_part2(program: &[u8], length: usize, value: u64) -> Option<u64> {
 
 fn simulate(program: &[u8], mut registers: [u64; 3], mut out: impl FnMut(u8) -> bool) {
     let mut ip = 0;
-    loop {
-        let Some(&opcode) = program.get(ip) else {
-            break;
-        };
-        let Some(&operand) = program.get(ip + 1) else {
-            break;
-        };
+    while let Some(&opcode) = program.get(ip)
+        && let Some(&operand) = program.get(ip + 1)
+    {
         let combo = |registers: [u64; 3]| {
             if operand < 4 {
                 u64::from(operand)

@@ -26,10 +26,10 @@ fn jarnik_prim_single_threaded(input: &str) -> Result<(usize, u64)> {
     let (points, part1_edge_count) = parse(input)?;
 
     let lightest_edges = (0..points.len())
-        .tuple_combinations()
-        .k_smallest_relaxed_by_key(part1_edge_count, |&(i, j)| sqr_dist(points[i], points[j]));
+        .array_combinations()
+        .k_smallest_relaxed_by_key(part1_edge_count, |&[i, j]| sqr_dist(points[i], points[j]));
     let mut dsu = DisjointSetUnion::new(points.len());
-    for (i, j) in lightest_edges {
+    for [i, j] in lightest_edges {
         dsu.join(i, j);
     }
     let part1 = dsu.root_sizes().k_largest(3).product();
@@ -81,7 +81,7 @@ fn jarnik_prim_multi_threaded(input: &str) -> Result<(usize, u64)> {
 
 fn kruskal_impl(
     input: &str,
-    sort_indices: impl FnOnce(&[[u32; 3]]) -> Vec<(usize, usize)>,
+    sort_indices: impl FnOnce(&[[u32; 3]]) -> Vec<[usize; 2]>,
 ) -> Result<(usize, u64)> {
     let (points, part1_edge_count) = parse(input)?;
     let pairs = sort_indices(&points);
@@ -90,7 +90,7 @@ fn kruskal_impl(
     let mut components = points.len();
     let mut part1 = 0;
     let mut part2 = 0;
-    for (i, (x, y)) in pairs.into_iter().enumerate() {
+    for (i, [x, y]) in pairs.into_iter().enumerate() {
         components -= usize::from(dsu.join(x, y));
         if i + 1 == part1_edge_count {
             part1 = dsu.root_sizes().k_largest(3).product();
@@ -127,15 +127,15 @@ fn jarnik_prim_impl(points: &[[u32; 3]]) -> u64 {
     heaviest_mst_edge.1
 }
 
-fn sort_indices_single_threaded(points: &[[u32; 3]]) -> Vec<(usize, usize)> {
-    let mut pairs: Vec<_> = (0..points.len()).tuple_combinations().collect();
-    pairs.sort_unstable_by_key(|&(i, j)| sqr_dist(points[i], points[j]));
+fn sort_indices_single_threaded(points: &[[u32; 3]]) -> Vec<[usize; 2]> {
+    let mut pairs: Vec<_> = (0..points.len()).array_combinations().collect();
+    pairs.sort_unstable_by_key(|&[i, j]| sqr_dist(points[i], points[j]));
     pairs
 }
 
-fn sort_indices_parallel(points: &[[u32; 3]]) -> Vec<(usize, usize)> {
-    let mut pairs: Vec<_> = (0..points.len()).tuple_combinations().collect();
-    pairs.par_sort_unstable_by_key(|&(i, j)| sqr_dist(points[i], points[j]));
+fn sort_indices_parallel(points: &[[u32; 3]]) -> Vec<[usize; 2]> {
+    let mut pairs: Vec<_> = (0..points.len()).array_combinations().collect();
+    pairs.par_sort_unstable_by_key(|&[i, j]| sqr_dist(points[i], points[j]));
     pairs
 }
 
@@ -234,7 +234,7 @@ mod tests {
 
         for (name, solve) in impls {
             let result = solve(INPUT).unwrap();
-            assert_eq!(result, (40, 25_272), "Failed for {name}",);
+            assert_eq!(result, (40, 25_272), "Failed for {name}");
         }
     }
 }
