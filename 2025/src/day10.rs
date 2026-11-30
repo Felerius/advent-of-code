@@ -32,7 +32,7 @@ fn run(input: &str) -> Result<(u32, usize)> {
         let vars: Vec<_> = buttons
             .iter()
             .map(|_| Int::fresh_const(""))
-            .inspect(|var| z3.assert(&var.ge(0)))
+            .inspect(|var| z3.assert(var.ge(0)))
             .collect();
         let objective = vars.iter().cloned().reduce(|a, b| &a + &b).unwrap();
         z3.minimize(&objective);
@@ -44,7 +44,7 @@ fn run(input: &str) -> Result<(u32, usize)> {
                 .map(|(_, var)| var.clone())
                 .reduce(|a, b| &a + &b)
                 .unwrap();
-            z3.assert(&sum.eq(j));
+            z3.assert(sum.eq(j));
         }
         let result = z3.check(&[]);
         assert_eq!(result, SatResult::Sat);
@@ -55,9 +55,6 @@ fn run(input: &str) -> Result<(u32, usize)> {
             .unwrap()
             .as_u64()
             .unwrap() as usize;
-        // let mut best = usize::MAX;
-        // solve(&mut joltages, &mut best, 0, &buttons);
-        // part2 += dbg!(best);
     }
 
     Ok((part1, part2))
