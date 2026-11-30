@@ -34,6 +34,7 @@ rustc-hash = "2.1.1"
 syn = { version = "2.0.110", features = ["full"] }
 tinybitset = "0.0.2"
 ureq = { version = "3.1.4", default-features = false, features = ["rustls"] }
+z3 = { version = "0.19.5", features = ["gh-release"] }
 
 aoc2015 = { path = "2015" }
 aoc2016 = { path = "2016" }
