@@ -1,3 +1,6 @@
+[tools]
+rust = "1.100.1"
+
 [shell_alias]
 r = "cargo run --"
 rr = "cargo run --release --"
