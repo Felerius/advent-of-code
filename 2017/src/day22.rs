@@ -7,7 +7,7 @@ use utils::{
 
 #[register]
 fn run(input: &str) -> (usize, usize) {
-    let buffer = 200;
+    let buffer = 220;
     let (height, width) = grid::from_lines(input).dim();
     let cells1 = Array2::from_elem((height + 2 * buffer, width + 2 * buffer), State1::default());
     let cells2 = Array2::from_elem((height + 2 * buffer, width + 2 * buffer), State2::default());
@@ -172,5 +172,10 @@ mod tests {
     #[test]
     fn test() {
         assert_eq!(run(INPUT), (5587, 2_511_944));
+    }
+
+    #[test]
+    fn test_no_guessed_limits() {
+        assert_eq!(no_guessed_limits(INPUT), (5587, 2_511_944));
     }
 }
