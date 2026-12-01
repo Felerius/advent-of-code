@@ -77,6 +77,7 @@ impl PuzzleSolutions {
                     Some((alt_name, reg_fn.func))
                 }
             })
+            .sorted_unstable_by(|(name1, _), (name2, _)| name1.cmp(name2))
             .collect();
 
         let main = main.with_context(|| format!("no main solution found for {id}"))?;
