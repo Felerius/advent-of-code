@@ -146,6 +146,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "aoc2026"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "itertools 0.15.0",
+ "register",
+ "utils",
+]
+
+[[package]]
 name = "arrayvec"
 version = "0.7.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -307,6 +317,7 @@ dependencies = [
  "aoc2017",
  "aoc2024",
  "aoc2025",
+ "aoc2026",
  "clap",
  "console",
  "directories",

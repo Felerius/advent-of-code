@@ -21,6 +21,7 @@ extern crate aoc2016;
 extern crate aoc2017;
 extern crate aoc2024;
 extern crate aoc2025;
+extern crate aoc2026;
 
 fn main() -> ExitCode {
     match commands::run() {

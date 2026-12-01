@@ -4,6 +4,7 @@ use rustc_hash::{FxBuildHasher, FxHashMap, FxHashSet};
 
 pub type FastHashSet<T> = FxHashSet<T>;
 pub type FastHashMap<K, V> = FxHashMap<K, V>;
+pub type FastBuildHasher = FxBuildHasher;
 
 pub trait FastHashCollectionExt {
     fn new() -> Self;

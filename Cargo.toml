@@ -39,6 +39,7 @@ aoc2016 = { path = "2016" }
 aoc2017 = { path = "2017" }
 aoc2024 = { path = "2024" }
 aoc2025 = { path = "2025" }
+aoc2026 = { path = "2026" }
 register = { path = "crates/register" }
 register-macro = { path = "crates/register-macro" }
 utils = { path = "crates/utils" }
