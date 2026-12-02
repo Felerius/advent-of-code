@@ -24,6 +24,7 @@ fn run(input: &str) -> (usize, usize) {
     let part2 = counts
         .into_iter()
         .enumerate()
+        .filter(|&(_, c)| c > 0)
         .k_smallest_by_key(3, |&(_, c)| c)
         .map(|(k, _)| k)
         .product();
@@ -148,6 +149,12 @@ mod tests {
 
     #[test]
     fn test() {
-        assert_eq!(run(INPUT), (186_276, 193_050));
+        let expected = (186_276, 193_050);
+        let expected_usize = (186_276, 193_050);
+        assert_eq!(run(INPUT), expected_usize);
+        assert_eq!(a_quick_select(INPUT), expected);
+        assert_eq!(b_fast_io(INPUT), expected);
+        assert_eq!(c_fast_hashing(INPUT).unwrap(), expected);
+        assert_eq!(d_basic(INPUT).unwrap(), expected);
     }
 }
