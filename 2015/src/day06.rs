@@ -87,8 +87,6 @@ fn parse_instruction(line: &str) -> Result<(InstructionType, Range<u16>, Range<u
         _ => bail!("unknown instruction type: {line}"),
     };
     let [x1, y1, x2, y2] = line.unsigned_integers_n()?;
-
-    #[allow(clippy::range_plus_one)]
     Ok((typ, x1..x2 + 1, y1..y2 + 1))
 }
 

@@ -1,7 +1,7 @@
 use anyhow::Result;
 use register::register;
 
-#[allow(clippy::unreadable_literal)]
+#[expect(clippy::unreadable_literal)]
 const SPIRAL: &[usize] = &[
     1, 1, 2, 4, 5, 10, 11, 23, 25, 26, 54, 57, 59, 122, 133, 142, 147, 304, 330, 351, 362, 747,
     806, 880, 931, 957, 1968, 2105, 2275, 2391, 2450, 5022, 5336, 5733, 6155, 6444, 6591, 13486,

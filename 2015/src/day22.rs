@@ -11,7 +11,7 @@ fn run(input: &str) -> Result<(u16, u16)> {
     Ok((solve(boss_hp, boss_dmg, 0), solve(boss_hp, boss_dmg, 1)))
 }
 
-#[allow(clippy::similar_names)]
+#[expect(clippy::similar_names)]
 fn solve(boss_hp: u8, boss_dmg: u8, hp_drain: u8) -> u16 {
     let initial = State {
         mana: 500,

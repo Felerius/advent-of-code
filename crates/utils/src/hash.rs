@@ -11,7 +11,7 @@ pub trait FastHashCollectionExt {
     fn with_capacity(capacity: usize) -> Self;
 }
 
-#[allow(clippy::implicit_hasher)]
+#[expect(clippy::implicit_hasher)]
 impl<T> FastHashCollectionExt for FastHashSet<T> {
     fn new() -> Self {
         Self::default()
@@ -22,7 +22,7 @@ impl<T> FastHashCollectionExt for FastHashSet<T> {
     }
 }
 
-#[allow(clippy::implicit_hasher)]
+#[expect(clippy::implicit_hasher)]
 impl<K, V> FastHashCollectionExt for FastHashMap<K, V> {
     fn new() -> Self {
         Self::default()

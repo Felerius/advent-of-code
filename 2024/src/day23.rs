@@ -8,7 +8,7 @@ const N: usize = 26 * 26;
 
 type AdjBitset = TinyBitSet<u64, 11>;
 
-#[allow(clippy::similar_names)]
+#[expect(clippy::similar_names)]
 #[register]
 fn run(input: &str) -> (usize, String) {
     let mut adj = [AdjBitset::new(); N];

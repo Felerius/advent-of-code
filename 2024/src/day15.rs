@@ -84,7 +84,7 @@ impl State1 {
     fn process_move(&mut self, direction: Direction) {
         let robot_target = direction.offset(self.robot, 1);
 
-        #[allow(clippy::maybe_infinite_iter)]
+        #[expect(clippy::maybe_infinite_iter)]
         let end = (1..)
             .map(|i| direction.offset(self.robot, i))
             .find(|&(x, y)| self.walls[y][x] || !self.boxes[y][x])
@@ -139,7 +139,7 @@ impl State2 {
         if matches!(direction, Direction::Left | Direction::Right) {
             let robot_target = direction.offset(self.robot, 1);
 
-            #[allow(clippy::maybe_infinite_iter)]
+            #[expect(clippy::maybe_infinite_iter)]
             let end = (1..)
                 .map(|i| direction.offset(self.robot, i))
                 .find(|&(x, y)| matches!(self.grid[y][x], Field::Wall | Field::Empty))

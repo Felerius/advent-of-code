@@ -48,7 +48,7 @@ fn part2(target: usize, dp: &mut [usize]) -> usize {
             *entry = i + block_start;
         }
 
-        #[allow(clippy::manual_midpoint, reason = "does not calculate a midpoint")]
+        #[expect(clippy::manual_midpoint, reason = "does not calculate a midpoint")]
         let div_upper_bound = (block_start + BLOCK) / 2;
         for i in BLOCK..div_upper_bound {
             let j = block_start.next_multiple_of(i);
