@@ -1,4 +1,5 @@
 use anyhow::{Context, Result};
+use itertools::Itertools;
 use register::register;
 
 const CYCLE: &[u8] = b"roygbv";
@@ -15,18 +16,15 @@ fn run(input: &str) -> Result<(usize, usize)> {
         },
     )?;
 
-    let mut pos = 0;
-    let mut part2 = 0;
-    for _ in 0..input.len() {
-        let (dist, target) = (1..=MOD)
-            .rev()
-            .map(|d| (d, (pos + d) % MOD))
-            .find(|&(_, target)| counts[target] > 0)
-            .expect("logic error: should still be at least one instruction left");
-        counts[target] -= 1;
-        part2 += dist;
-        pos = target;
-    }
+    counts[0] += 1;
+    let repetitions: usize = counts.iter().map(|&c| c.saturating_sub(1)).sum();
+    let jumps: usize = [0, 5, 4, 3, 2, 1]
+        .into_iter()
+        .filter(|&i| counts[i] > 0)
+        .array_windows()
+        .map(|[i, j]| dist(i, j))
+        .sum();
+    let part2 = 6 * repetitions + jumps;
 
     Ok((part1, part2))
 }
