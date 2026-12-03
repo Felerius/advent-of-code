@@ -19,22 +19,26 @@ fn run(input: &str) -> Result<(usize, usize)> {
     let (part1, part2) = trees
         .iter()
         .array_combinations()
-        .filter(|&[(_, x1), (_, x2)]| x1 != x2)
+        .filter(|&[(_, x1), (_, x2)]| x2 <= x1)
         .filter_map(|[&(y1, x1), &(y2, x2)]| {
+            // p1 is the top left corner (lexicographically minimal). Given
+            // that, there is a unique corner p2 that is lower (y2 > y1) and
+            // either further left (x2 < x1), if the square is rotated, or on
+            // the same x value, if it is not.
+            //
+            // Since the corners are uniquely identified under these
+            // restrictions, we do not double count any squares.
+            debug_assert!(
+                y2 > y1,
+                "array_combinations ensures (y1,x1) < (y2,x2),\
+                    x2 <= x1 filter makes y1 == y2 impossible"
+            );
+
             let dy = y2 - y1;
-            let (p3, p4) = if x1 < x2 {
-                let dx = x2 - x1;
-                (
-                    (y1 + dx, x1.checked_sub(dy)?),
-                    (y2 + dx, x2.checked_sub(dy)?),
-                )
-            } else {
-                let dx = x1 - x2;
-                ((y2 + dx, x2 + dy), (y1 + dx, x1 + dy))
-            };
-            let not_double = (y2, x2) < p3 && (y2, x2) < p4;
-            let exists = grid.get(p3) == Some(&b'#') && grid.get(p4) == Some(&b'#');
-            (exists && not_double).then_some(y1 == y2)
+            let dx = x1 - x2;
+            let p3 = (y2 + dx, x2 + dy);
+            let p4 = (y1 + dx, x1 + dy);
+            (grid.get(p3) == Some(&b'#') && grid.get(p4) == Some(&b'#')).then_some(x1 == x2)
         })
         .fold((0, 0), |(part1, part2), is_part1| {
             (part1 + usize::from(is_part1), part2 + 1)
