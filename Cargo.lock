@@ -150,6 +150,7 @@ name = "aoc2026"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "arrayvec",
  "itertools 0.15.0",
  "ndarray",
  "register",
