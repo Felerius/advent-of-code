@@ -8,6 +8,8 @@ anyhow = { workspace = true }
 arrayvec = { workspace = true }
 itertools = { workspace = true }
 ndarray = { workspace = true }
+num = { workspace = true }
+z3 = { workspace = true }
 
 register = { workspace = true }
 utils = { workspace = true }

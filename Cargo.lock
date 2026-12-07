@@ -153,8 +153,10 @@ dependencies = [
  "arrayvec",
  "itertools 0.15.0",
  "ndarray",
+ "num",
  "register",
  "utils",
+ "z3",
 ]
 
 [[package]]
