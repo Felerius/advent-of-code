@@ -22,35 +22,26 @@ fn run(input: &str) -> Result<(String, String)> {
 fn make_string(seed: &str, indices: impl IntoIterator<Item = usize>) -> Result<String> {
     let bytes = indices
         .into_iter()
-        .map(|i| backtrack(i, seed.len()))
+        .map(|i| find_seed_index(i, seed.len()))
         .map(|i| seed.as_bytes()[i])
         .collect();
     String::from_utf8(bytes).context("input not ascii")
 }
 
-fn backtrack(mut i: usize, seed_len: usize) -> usize {
+/// Repeatedly backtrack from an index in the final extended string to where
+/// that character was copied from, until we arrive at the original character in
+/// the seed string.
+fn find_seed_index(mut i: usize, seed_len: usize) -> usize {
     while i >= seed_len {
-        i = to_copy_source(i, seed_len);
+        i -= seed_len;
+
+        // j: offset of the block copied to the end that contains i
+        // j: length of the last copied block that did _not_ contain i
+        let j = ((8 * i + 1).isqrt() - 1) / 2;
+        i -= j * (j + 1) / 2;
+        i = 2 * j - i;
     }
     i
-}
-
-fn to_copy_source(mut i: usize, seed_len: usize) -> usize {
-    if i < seed_len {
-        return i;
-    }
-
-    i -= seed_len;
-    (1..)
-        .find_map(|w| {
-            if i < w {
-                Some(2 * w - 2 - i)
-            } else {
-                i -= w;
-                None
-            }
-        })
-        .expect("infinite loop finished")
 }
 
 #[cfg(test)]
