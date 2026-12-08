@@ -1,5 +1,3 @@
-use std::ops::Range;
-
 use anyhow::{Context, Result};
 use itertools::Itertools;
 use register::register;
@@ -15,31 +13,26 @@ fn run(input: &str) -> Result<(String, String)> {
     let offset = offset - 1;
     let len: usize = l3.rsplit_once(' ').context("invalid 3rd line")?.1.parse()?;
 
-    let indices: Vec<_> = [offset, offset + 10_usize.pow(14)]
-        .into_iter()
-        .flat_map(|o| (0..len).map(move |i| o + i))
-        .map(|i| to_copy_source(i, seed.len()))
-        .collect();
-    let max_idx = indices.iter().copied().max().unwrap_or_default();
-
-    let s = extend_to_include(seed, max_idx);
-    let make_string = |r: Range<usize>| {
-        String::from_utf8(indices[r].iter().map(|&i| s[i]).collect()).expect("asciiness got lost")
-    };
-    Ok((make_string(0..len), make_string(len..2 * len)))
+    let offset2 = offset + 10_usize.pow(14);
+    let part1 = make_string(seed, offset..offset + len)?;
+    let part2 = make_string(seed, offset2..offset2 + len)?;
+    Ok((part1, part2))
 }
 
-fn extend_to_include(seed: &str, i: usize) -> Vec<u8> {
-    let mut s = seed.as_bytes().to_vec();
-    for j in 0.. {
-        if s.len() >= i {
-            break;
-        }
-        let start = s.len();
-        s.extend_from_within(j..=2 * j);
-        s[start..].reverse();
+fn make_string(seed: &str, indices: impl IntoIterator<Item = usize>) -> Result<String> {
+    let bytes = indices
+        .into_iter()
+        .map(|i| backtrack(i, seed.len()))
+        .map(|i| seed.as_bytes()[i])
+        .collect();
+    String::from_utf8(bytes).context("input not ascii")
+}
+
+fn backtrack(mut i: usize, seed_len: usize) -> usize {
+    while i >= seed_len {
+        i = to_copy_source(i, seed_len);
     }
-    s
+    i
 }
 
 fn to_copy_source(mut i: usize, seed_len: usize) -> usize {
