@@ -21,10 +21,7 @@ fn run(input: &str) -> Result<(u64, u64)> {
 
 fn solve_case(input: &str) -> Result<(u16, u16)> {
     let graphs = parse(input)?;
-    let part1 = graphs
-        .iter()
-        .map(|g| g.shelter_dist[usize::from(g.robot)])
-        .sum();
+    let part1 = graphs.iter().map(|g| g.shelter_dist[idx(g.robot)]).sum();
     let part2 = solve_part2(&graphs)?;
 
     anyhow::Ok((part1, part2))
@@ -42,55 +39,52 @@ fn solve_part2(graphs: &[RobotGraph]) -> Result<u16> {
 }
 
 fn solve_part2_inner<const N: usize>(graphs: &[RobotGraph]) -> Result<u16> {
-    let lower_bound = |robots: [u16; N]| {
-        robots
-            .iter()
-            .zip(graphs)
-            .map(|(&v, graph)| graph.shelter_dist[usize::from(v)])
-            .max()
-            .unwrap_or_default()
-    };
-
-    let mut robots_array = [0; N];
-    for (v, graph) in robots_array.iter_mut().zip(graphs) {
-        *v = graph.robot;
-    }
-    let initial_state = AStarState {
-        dist_plus_lower_bound: lower_bound(robots_array),
+    let mut initial_state = AStarState {
+        dist_plus_lower_bound: 0,
         dist: 0,
-        robots: robots_array,
+        robots: [0; N],
     };
+    for (v, graph) in initial_state.robots.iter_mut().zip(graphs) {
+        *v = graph.robot;
+        initial_state.dist_plus_lower_bound = initial_state
+            .dist_plus_lower_bound
+            .max(graph.shelter_dist[idx(*v)]);
+    }
 
     let mut queue = BinaryHeap::from_iter([initial_state]);
-    let mut seen = FastHashMap::from_iter([(initial_state.robots, 0)]);
+    let mut dist = FastHashMap::from_iter([(initial_state.robots, 0)]);
     while let Some(state) = queue.pop() {
         if state.robots == [0; N] {
             return Ok(state.dist);
         }
-        if state.dist > seen[&state.robots] {
+        if state.dist > dist[&state.robots] {
             continue;
         }
 
         for i in 0..4 {
-            let mut new_state = state;
+            let mut new_robots = state.robots;
+            let mut new_lower_bound = 0;
             let mut changed = false;
-            for (v, graph) in new_state.robots.iter_mut().zip(graphs) {
-                if graph.adj[usize::from(*v)][i] != u16::MAX {
-                    *v = graph.adj[usize::from(*v)][i];
+            for (v, graph) in new_robots.iter_mut().zip(graphs) {
+                if graph.adj[idx(*v)][i] != u16::MAX {
+                    *v = graph.adj[idx(*v)][i];
                     changed = true;
                 }
+                new_lower_bound = new_lower_bound.max(graph.shelter_dist[idx(*v)]);
             }
 
-            new_state.dist += 1;
-            new_state.dist_plus_lower_bound = new_state.dist + lower_bound(new_state.robots);
             if !changed {
                 continue;
             }
 
-            let best_dist = seen.entry(new_state.robots).or_insert(u16::MAX);
-            if new_state.dist < *best_dist {
-                *best_dist = new_state.dist;
-                queue.push(new_state);
+            let best_dist = dist.entry(new_robots).or_insert(u16::MAX);
+            if state.dist + 1 < *best_dist {
+                *best_dist = state.dist + 1;
+                queue.push(AStarState {
+                    dist_plus_lower_bound: state.dist + 1 + new_lower_bound,
+                    dist: state.dist + 1,
+                    robots: new_robots,
+                });
             }
         }
     }
@@ -157,7 +151,7 @@ fn parse(input: &str) -> Result<Vec<RobotGraph>> {
 
                 let neighbors = [(y - 1, x), (y, x - 1), (y, x + 1), (y + 1, x)];
                 for (i, pos) in neighbors.into_iter().enumerate() {
-                    adj[usize::from(v)][i] = if grid[pos] == b'#' {
+                    adj[idx(v)][i] = if grid[pos] == b'#' {
                         u16::MAX
                     } else if node[pos] != u16::MAX {
                         node[pos]
@@ -167,7 +161,7 @@ fn parse(input: &str) -> Result<Vec<RobotGraph>> {
                             .filter(|&v2| v2 != u16::MAX)
                             .context("too many nodes in robot graph")?;
                         adj.push([u16::MAX; 4]);
-                        shelter_dist.push(shelter_dist[usize::from(v)] + 1);
+                        shelter_dist.push(shelter_dist[idx(v)] + 1);
                         queue.push_back(pos);
                         node[pos]
                     }
@@ -193,6 +187,10 @@ struct RobotGraph {
     adj: Vec<[u16; 4]>,
     shelter_dist: Vec<u16>,
     robot: u16,
+}
+
+fn idx(i: impl Into<usize>) -> usize {
+    i.into()
 }
 
 #[cfg(test)]
