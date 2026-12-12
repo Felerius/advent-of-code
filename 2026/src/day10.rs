@@ -53,11 +53,17 @@ fn solve_part2_inner<const N: usize>(graphs: &[RobotGraph]) -> Result<u16> {
 
     let mut queue = BinaryHeap::from_iter([initial_state]);
     let mut dist = FastHashMap::from_iter([(initial_state.robots, 0)]);
+    let mut stats = Stats::default();
     while let Some(state) = queue.pop() {
+        stats.report_pop();
         if state.robots == [0; N] {
+            stats.report(dist.len());
             return Ok(state.dist);
         }
+
+        stats.report_hash_lookup();
         if state.dist > dist[&state.robots] {
+            stats.report_stale_pop();
             continue;
         }
 
@@ -74,11 +80,14 @@ fn solve_part2_inner<const N: usize>(graphs: &[RobotGraph]) -> Result<u16> {
             }
 
             if !changed {
+                stats.report_unchanged_skip();
                 continue;
             }
 
+            stats.report_hash_lookup();
             let best_dist = dist.entry(new_robots).or_insert(u16::MAX);
             if state.dist + 1 < *best_dist {
+                stats.report_push();
                 *best_dist = state.dist + 1;
                 queue.push(AStarState {
                     dist_plus_lower_bound: state.dist + 1 + new_lower_bound,
@@ -120,6 +129,55 @@ impl<const N: usize> Ord for AStarState<N> {
             .reverse()
             .then_with(|| self.dist.cmp(&other.dist))
     }
+}
+
+#[derive(Debug, Default)]
+#[cfg_attr(not(debug_assertions), expect(dead_code))]
+struct Stats {
+    pops: usize,
+    pops_stale: usize,
+    pushes: usize,
+    state_space: usize,
+    unchanged_skips: usize,
+    hash_lookups: usize,
+}
+
+#[cfg(debug_assertions)]
+impl Stats {
+    fn report_pop(&mut self) {
+        self.pops += 1;
+    }
+
+    fn report_stale_pop(&mut self) {
+        self.pops_stale += 1;
+    }
+
+    fn report_push(&mut self) {
+        self.pushes += 1;
+    }
+
+    fn report_unchanged_skip(&mut self) {
+        self.unchanged_skips += 1;
+    }
+
+    fn report_hash_lookup(&mut self) {
+        self.hash_lookups += 1;
+    }
+
+    fn report(mut self, state_space: usize) {
+        self.state_space = state_space;
+        eprintln!("{self:#?}");
+    }
+}
+
+#[cfg(not(debug_assertions))]
+impl Stats {
+    fn report_pop(&mut self) {}
+    fn report_stale_pop(&mut self) {}
+    fn report_push(&mut self) {}
+    fn report_unchanged_skip(&mut self) {}
+    fn report_hash_lookup(&mut self) {}
+    fn report(self, _: usize) {}
 }
 
 fn parse(input: &str) -> Result<Vec<RobotGraph>> {
