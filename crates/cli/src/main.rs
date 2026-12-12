@@ -41,6 +41,13 @@ fn main() -> ExitCode {
 )]
 pub(crate) struct Year(u16);
 
+impl Year {
+    pub(crate) fn last_day(self) -> Day {
+        let day = if self.into_inner() < 2025 { 25 } else { 12 };
+        Day::try_new(day).expect("invalid hardcoded value")
+    }
+}
+
 #[nutype(
     validate(greater_or_equal = 1, less_or_equal = 25),
     const_fn,
@@ -49,13 +56,6 @@ pub(crate) struct Year(u16);
     )
 )]
 pub(crate) struct Day(u8);
-
-impl Day {
-    const TWENTY_FIVE: Self = match Self::try_new(25) {
-        Ok(day) => day,
-        Err(_) => panic!("invalid hardcoded value"),
-    };
-}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub(crate) struct PuzzleId {

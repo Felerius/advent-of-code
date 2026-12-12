@@ -1,7 +1,6 @@
 use anyhow::{Context, Result};
 
 use crate::{
-    Day,
     commands::{MultiPuzzleArgs, init_progress_bar},
     inputs,
     style::{AOC_STAR, CHECKMARK, CORRECT, CROSSMARK, DIM, HIGHLIGHT, INCORRECT, StyledStaticStr},
@@ -25,7 +24,7 @@ pub(crate) fn run(args: &Args) -> Result<()> {
         let (part1, part2) =
             (solution.main)(&input).with_context(|| format!("solution for {puzzle_id} failed"))?;
 
-        let results = if puzzle_id.day == Day::TWENTY_FIVE {
+        let results = if puzzle_id.day == puzzle_id.year.last_day() {
             part1.clone()
         } else {
             format!("{part1} {part2}")

@@ -137,12 +137,13 @@ fn most_recent_puzzle() -> Result<PuzzleId> {
         )]
         let day = date_est.day() as u8;
         let day = Day::try_new(day.min(25)).expect("check should ensure validity");
+        let year = Year::try_new(year).context("before the start of AoC")?;
         (year, day)
     } else {
-        (year - 1, Day::TWENTY_FIVE)
+        let year = Year::try_new(year - 1).context("before the start of AoC")?;
+        (year, year.last_day())
     };
 
-    let year = Year::try_new(year).context("before the start of AoC")?;
     Ok(PuzzleId { year, day })
 }
 
